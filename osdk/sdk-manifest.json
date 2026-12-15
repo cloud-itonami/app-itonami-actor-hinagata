@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-actor-hinagata-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiActorHinagata",
+  "ontologySha256": "667759110bb89222a6d4c060d6ecb85c0ead12f5a40d825220283e57d5e8f5a1",
+  "ontologyMetadataSha256": "ff6efd7cf2f7d054c0c678a7f6517b1bab06ccc55538df94902e8e43fc05d8f1",
+  "sdkTreeSha256": "47223b33737caabf0c8555e20861d4618e1157947a347a2549064c053f529f0c",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6ca9f9b68b3a5e54d12a78894f5a1a2f4b50a332e70d79d3627d2f197df812c7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "586325948cec1fd5177a10610ccfcb921d0c29d08eb50c7ac3eaea9c059d51e5"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "f16ada8e18bf31bf6284a68e6ab2136eb97a8365be198f71f641c3b621d881b4"
+    },
+    {
+      "path": "sdk/ontology/actions/assessMaturityLevel.ts",
+      "sha256": "1c107d751bc1b6d8e7fb074e1738ea712aa84d5a45bbec4b4486dd68d614b952"
+    },
+    {
+      "path": "sdk/ontology/actions/bindClauseToStatute.ts",
+      "sha256": "0cb0049f5f8b27680aefb0ccd6b1455e8d6c9a4b27a3770e49ef0b08b256d821"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateEsignEnvelope.ts",
+      "sha256": "2ababa5093563fb378c757ab2982ac3fd748420f1f6b43c35d31315157cdd473"
+    },
+    {
+      "path": "sdk/ontology/actions/publishTemplateToCommons.ts",
+      "sha256": "0e63439725895a8176c4adff7497420950b8db2ea2d438b5bb2d165a4b3184bb"
+    },
+    {
+      "path": "sdk/ontology/actions/snapshotCommonsState.ts",
+      "sha256": "5909c52fdfbe78cf98834ef89358f1be815275cee352d3244df4c86f018145c6"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyStatuteCitation.ts",
+      "sha256": "501c4e05b01df120e005265392fe0e2ec27301884a8ad3cdf3517709643538b8"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "996974297b2af91c4027c6db12368c63d60380aca81029b2bedda362fdb8a826"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "ef140ea7bb96a2ce2744d263140571eb96a79eb9c28928556a07293470c8b50e"
+    },
+    {
+      "path": "sdk/ontology/objects/Clause.ts",
+      "sha256": "e350a54ee30e11bd953abc269c5c85c0e93a75f66b49aa456a796a5ddad49b38"
+    },
+    {
+      "path": "sdk/ontology/objects/EsignEnvelope.ts",
+      "sha256": "192aaf45bd02abd6102f527475d2eed9a4d5cc362f4deecd3148a3831c0ab2b7"
+    },
+    {
+      "path": "sdk/ontology/objects/LegalTemplate.ts",
+      "sha256": "075e49375c44f9c3cbdad0aac6c5703c212797253828f0ba9541ec36a7da4c8a"
+    },
+    {
+      "path": "sdk/ontology/objects/MaturityRecord.ts",
+      "sha256": "898fe5c38dc3b238bfb4829c1fb00b2b347547f0b048ed537d5455c0b38226f0"
+    },
+    {
+      "path": "sdk/ontology/objects/PublicationSnapshot.ts",
+      "sha256": "3087b93cd4fd5bde3349bf7e64acc64c7621d073390d8e5bc168732362052596"
+    },
+    {
+      "path": "sdk/ontology/objects/StatuteCitation.ts",
+      "sha256": "9adefdce4b226ebe50cf03c81867f1e4e8dc23907696d2a5b36fade10ec572a8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
