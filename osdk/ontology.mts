@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-actor-hinagata under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,25 +128,25 @@ export const objLegalTemplate = defineObject({
   apiName: "LegalTemplate",
   displayName: "Legal Template",
   pluralDisplayName: "Legal Templates",
-  description: "A content-addressed legal document template (contract, agreement, or covenant) published to the commons for reuse and adaptation.",
-  primaryKeyPropertyApiName: "templateId",
-  titlePropertyApiName: "templateId",
+  description: "A content-addressed legal document template (contract, agreement, or covenant) composed of reusable clauses, each bound to the actual public statute it rests on.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    templateId: str(),
-    templateName: str(),
-    templateBody: str(),
+    entityId: str(),
+    templateTitle: str(),
     contentAddressCid: str(),
-    licenseType: str(),
+    licenseIdentifier: str(),
     maturityLevel: str(),
-    publishedAt: ts(),
-    envelopeId: str(),
-    snapshotId: str(),
-    maturityRecordId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublishable: bool(),
+    lastModifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,24 +154,25 @@ export const objLegalTemplate = defineObject({
 
 export const objClause = defineObject({
   apiName: "Clause",
-  displayName: "Reusable Clause",
-  pluralDisplayName: "Reusable Clauses",
-  description: "A decomposed, reusable legal clause extracted from a template and bound to the actual public statute it rests on.",
-  primaryKeyPropertyApiName: "clauseId",
-  titlePropertyApiName: "clauseId",
+  displayName: "Clause",
+  pluralDisplayName: "Clauses",
+  description: "A reusable legal clause decomposed from a template, bound to the actual public statute it rests on.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    clauseId: str(),
+    entityId: str(),
     clauseText: str(),
     clauseCategory: str(),
-    statuteCitationKey: str(),
-    coverageScore: dbl(),
+    statuteCitationDigest: str(),
     isReusable: bool(),
-    templateId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -137,22 +182,24 @@ export const objStatuteCitation = defineObject({
   apiName: "StatuteCitation",
   displayName: "Statute Citation",
   pluralDisplayName: "Statute Citations",
-  description: "A reference to an actual public statute that a clause is bound to, enabling legal provenance tracking.",
-  primaryKeyPropertyApiName: "citationId",
-  titlePropertyApiName: "citationId",
+  description: "A reference to an actual public statute that a clause is bound to, enabling statute-reach verification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    citationId: str(),
-    statuteName: str(),
+    entityId: str(),
+    statuteIdentifier: str(),
     jurisdictionCode: str(),
-    statuteUrl: str(),
-    effectiveDate: ts(),
-    isVerified: bool(),
-    clauseId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statuteTextDigest: str(),
+    isReachVerified: bool(),
+    lastVerifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -160,45 +207,26 @@ export const objStatuteCitation = defineObject({
 
 export const objEsignEnvelope = defineObject({
   apiName: "EsignEnvelope",
-  displayName: "E-Signature Envelope",
-  pluralDisplayName: "E-Signature Envelopes",
-  description: "An electronic signature envelope that wraps a template for execution, tracking the signing lifecycle.",
-  primaryKeyPropertyApiName: "envelopeId",
-  titlePropertyApiName: "envelopeId",
+  displayName: "E-Sign Envelope",
+  pluralDisplayName: "E-Sign Envelopes",
+  description: "An electronic signature envelope that wraps a legal template for execution, tracking signature lifecycle from initiation to completion.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     envelopeId: str(),
-    templateRef: str(),
-    signerIdentity: str(),
-    signatureStatus: str(),
+    templateCid: str(),
     isCompleted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPublicationSnapshot = defineObject({
-  apiName: "PublicationSnapshot",
-  displayName: "Publication Snapshot",
-  pluralDisplayName: "Publication Snapshots",
-  description: "A content-addressed snapshot of the template commons at a point in time, enabling reproducible fetch and verification.",
-  primaryKeyPropertyApiName: "snapshotId",
-  titlePropertyApiName: "snapshotId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    snapshotId: str(),
-    snapshotCid: str(),
-    templateCount: int(),
-    snapshotTimestamp: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    initiatedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,21 +236,52 @@ export const objMaturityRecord = defineObject({
   apiName: "MaturityRecord",
   displayName: "Maturity Record",
   pluralDisplayName: "Maturity Records",
-  description: "A governance record tracking the maturity level and ADR status of a template or the commons as a whole.",
-  primaryKeyPropertyApiName: "maturityRecordId",
-  titlePropertyApiName: "maturityRecordId",
+  description: "A maturity assessment record tracking the governance level (R0–R3) of a legal template or clause within the commons.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    maturityRecordId: str(),
-    adrIdentifier: str(),
+    entityId: str(),
     currentLevel: str(),
     targetLevel: str(),
+    coverageScore: dbl(),
+    isAdmitted: bool(),
     assessedAt: ts(),
-    isPromotable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPublicationSnapshot = defineObject({
+  apiName: "PublicationSnapshot",
+  displayName: "Publication Snapshot",
+  pluralDisplayName: "Publication Snapshots",
+  description: "A content-addressed snapshot of the commons state at a given point in time, enabling reproducible publication and rollback.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    snapshotCid: str(),
+    templateCount: int(),
+    clauseCount: int(),
+    statuteCitationCount: int(),
+    isPublished: bool(),
+    snapshottedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -248,11 +307,11 @@ export const linkTemplateContainsClause = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "templateId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkClauseBindsStatute = defineLink({
-  apiName: "clauseBindsStatute",
+export const linkClauseBoundToStatute = defineLink({
+  apiName: "clauseBoundToStatute",
   one: {
     object: objClause,
     metadata: {
@@ -271,7 +330,7 @@ export const linkClauseBindsStatute = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "clauseId",
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkEsignEnvelopeWrapsTemplate = defineLink({
@@ -294,40 +353,17 @@ export const linkEsignEnvelopeWrapsTemplate = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "envelopeId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkSnapshotIncludesTemplate = defineLink({
-  apiName: "snapshotIncludesTemplate",
-  one: {
-    object: objPublicationSnapshot,
-    metadata: {
-      apiName: "includedTemplates",
-      displayName: "includedTemplates",
-      pluralDisplayName: "includedTemplates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLegalTemplate,
-    metadata: {
-      apiName: "snapshot",
-      displayName: "snapshot",
-      pluralDisplayName: "snapshot",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "snapshotId",
-});
-
-export const linkMaturityRecordGovernsTemplate = defineLink({
-  apiName: "maturityRecordGovernsTemplate",
+export const linkMaturityRecordAssessesTemplate = defineLink({
+  apiName: "maturityRecordAssessesTemplate",
   one: {
     object: objMaturityRecord,
     metadata: {
-      apiName: "governedTemplates",
-      displayName: "governedTemplates",
-      pluralDisplayName: "governedTemplates",
+      apiName: "assessedTemplates",
+      displayName: "assessedTemplates",
+      pluralDisplayName: "assessedTemplates",
       visibility: "NORMAL",
     },
   },
@@ -340,96 +376,89 @@ export const linkMaturityRecordGovernsTemplate = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "maturityRecordId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionPublishTemplateToCommons = defineCreateObjectAction({
-  objectType: objLegalTemplate,
-  apiName: "publish-template-to-commons",
-  displayName: "Publish Template to Commons",
-  description: "Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons.",
-  status: "active",
-  parameterConfiguration: {
-    templateId: reqStr(),
-    templateName: reqStr(),
-    templateBody: reqStr(),
-    contentAddressCid: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkPublicationSnapshotCapturesTemplate = defineLink({
+  apiName: "publicationSnapshotCapturesTemplate",
+  one: {
+    object: objPublicationSnapshot,
+    metadata: {
+      apiName: "capturedTemplates",
+      displayName: "capturedTemplates",
+      pluralDisplayName: "capturedTemplates",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objLegalTemplate,
+    metadata: {
+      apiName: "snapshot",
+      displayName: "snapshot",
+      pluralDisplayName: "snapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hinagataLegalTemplateCommonsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "hinagataLegalTemplateCommonsGovernedRecords",
+      displayName: "hinagataLegalTemplateCommonsGovernedRecords",
+      pluralDisplayName: "hinagataLegalTemplateCommonsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalTemplate,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hinagataLegalTemplateCommonsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hinagataLegalTemplateCommonsDomainItems",
+      displayName: "hinagataLegalTemplateCommonsDomainItems",
+      pluralDisplayName: "hinagataLegalTemplateCommonsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLegalTemplate,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionBindClauseToStatute = defineCreateObjectAction({
   objectType: objClause,
   apiName: "bind-clause-to-statute",
   displayName: "Bind Clause to Statute",
-  description: "Establishes the legal provenance link between a reusable clause and the actual public statute it rests on.",
+  description: "Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on.",
   status: "active",
   parameterConfiguration: {
-    clauseId: reqStr(),
+    entityId: reqStr(),
     clauseText: reqStr(),
     clauseCategory: reqStr(),
-    statuteCitationKey: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionInitiateEsignEnvelope = defineCreateObjectAction({
-  objectType: objEsignEnvelope,
-  apiName: "initiate-esign-envelope",
-  displayName: "Initiate E-Signature Envelope",
-  description: "Creates a new electronic signature envelope wrapping a template for execution by identified signers.",
-  status: "active",
-  parameterConfiguration: {
-    envelopeId: reqStr(),
-    templateRef: reqStr(),
-    signerIdentity: reqStr(),
-    signatureStatus: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSnapshotCommonsState = defineCreateObjectAction({
-  objectType: objPublicationSnapshot,
-  apiName: "snapshot-commons-state",
-  displayName: "Snapshot Commons State",
-  description: "Takes a content-addressed snapshot of the current template commons for reproducible fetch and verification.",
-  status: "active",
-  parameterConfiguration: {
-    snapshotId: reqStr(),
-    snapshotCid: reqStr(),
-    templateCount: reqInt(),
-    snapshotTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAssessMaturityLevel = defineCreateObjectAction({
-  objectType: objMaturityRecord,
-  apiName: "assess-maturity-level",
-  displayName: "Assess Maturity Level",
-  description: "Evaluates and records the current maturity level of a template or commons artifact against ADR criteria.",
-  status: "active",
-  parameterConfiguration: {
-    maturityRecordId: reqStr(),
-    adrIdentifier: reqStr(),
-    currentLevel: reqStr(),
-    targetLevel: reqStr(),
+    statuteCitationDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -442,13 +471,89 @@ export const actionVerifyStatuteCitation = defineCreateObjectAction({
   objectType: objStatuteCitation,
   apiName: "verify-statute-citation",
   displayName: "Verify Statute Citation",
-  description: "Verifies a statute citation against the authoritative public source and marks it as verified.",
+  description: "Runs statute-reach verification against the current public statute text, updating isReachVerified and lastVerifiedAt to confirm the citation remains current.",
   status: "active",
   parameterConfiguration: {
-    citationId: reqStr(),
-    statuteName: reqStr(),
+    entityId: reqStr(),
+    statuteIdentifier: reqStr(),
     jurisdictionCode: reqStr(),
-    statuteUrl: reqStr(),
+    statuteTextDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionInitiateEsignEnvelope = defineCreateObjectAction({
+  objectType: objEsignEnvelope,
+  apiName: "initiate-esign-envelope",
+  displayName: "Initiate E-Sign Envelope",
+  description: "Creates a new electronic signature envelope for a legal template, setting executionMode and egressPermitted according to the governed execution policy and Green-Cross ADR-260813010",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    envelopeId: reqStr(),
+    templateCid: reqStr(),
+    isCompleted: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishTemplateToCommons = defineCreateObjectAction({
+  objectType: objLegalTemplate,
+  apiName: "publish-template-to-commons",
+  displayName: "Publish Template to Commons",
+  description: "Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    templateTitle: reqStr(),
+    contentAddressCid: reqStr(),
+    licenseIdentifier: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSnapshotCommonsState = defineCreateObjectAction({
+  objectType: objPublicationSnapshot,
+  apiName: "snapshot-commons-state",
+  displayName: "Snapshot Commons State",
+  description: "Takes a content-addressed snapshot of the full commons state including all templates, clauses, and statute citations, producing a reproducible publication artifact.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    snapshotCid: reqStr(),
+    templateCount: reqInt(),
+    clauseCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAssessMaturityLevel = defineCreateObjectAction({
+  objectType: objMaturityRecord,
+  apiName: "assess-maturity-level",
+  displayName: "Assess Maturity Level",
+  description: "Evaluates a legal template against maturity criteria (R0–R3), computing the coverageScore and updating currentLevel, targetLevel, and isAdmitted accordingly.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    currentLevel: reqStr(),
+    targetLevel: reqStr(),
+    coverageScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

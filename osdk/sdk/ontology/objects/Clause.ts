@@ -18,17 +18,18 @@ import type {
 
 export namespace Clause {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'clauseCategory'
-    | 'clauseId'
     | 'clauseText'
-    | 'coverageScore'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isReusable'
-    | 'statuteCitationKey'
-    | 'templateId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statuteCitationDigest'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -41,27 +42,21 @@ export namespace Clause {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ClauseCategory'
      */
     readonly clauseCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClauseId'
-     */
-    readonly clauseId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ClauseText'
      */
     readonly clauseText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoverageScore'
-     */
-    readonly coverageScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +69,12 @@ export namespace Clause {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -95,15 +96,21 @@ export namespace Clause {
     /**
      *   property status: active
      *
-     *   display name: 'StatuteCitationKey'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly statuteCitationKey: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TemplateId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly templateId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatuteCitationDigest'
+     */
+    readonly statuteCitationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +144,17 @@ export interface Clause extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'Clause';
-  primaryKeyApiName: 'clauseId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: Clause.ObjectSet;
     props: Clause.Props;
     linksType: Clause.Links;
     strictProps: Clause.StrictProps;
-    requiredProps: 'clauseId';
+    requiredProps: 'entityId';
     apiName: 'Clause';
-    description: 'A decomposed, reusable legal clause extracted from a template and bound to the actual public statute it rests on.';
-    displayName: 'Reusable Clause';
+    description: 'A reusable legal clause decomposed from a template, bound to the actual public statute it rests on.';
+    displayName: 'Clause';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +162,25 @@ export interface Clause extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       parentTemplate: $ObjectMetadata.Link<LegalTemplate, false>;
       statuteCitations: $ObjectMetadata.Link<StatuteCitation, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'clauseId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,21 +190,9 @@ export interface Clause extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClauseId'
-       */
-      clauseId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ClauseText'
        */
       clauseText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoverageScore'
-       */
-      coverageScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,6 +205,12 @@ export interface Clause extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +232,21 @@ export interface Clause extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StatuteCitationKey'
+       *   display name: 'OntologyVerificationState'
        */
-      statuteCitationKey: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TemplateId'
+       *   display name: 'RepositoryAnchorId'
        */
-      templateId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatuteCitationDigest'
+       */
+      statuteCitationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +262,7 @@ export interface Clause extends $ObjectTypeDefinition {
     };
     rid: 'ri.Clause';
     status: 'ACTIVE';
-    titleProperty: 'clauseId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const Clause = {
   type: 'object',
   apiName: 'Clause',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'clauseId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.Clause',

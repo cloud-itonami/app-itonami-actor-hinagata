@@ -3,8 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Clause } from './Clause.js';
 import type { EsignEnvelope } from './EsignEnvelope.js';
-import type { PublicationSnapshot } from './PublicationSnapshot.js';
 import type { MaturityRecord } from './MaturityRecord.js';
+import type { PublicationSnapshot } from './PublicationSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,31 +22,39 @@ import type {
 
 export namespace LegalTemplate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'contentAddressCid'
     | 'createdAt'
     | 'egressPermitted'
-    | 'envelopeId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'licenseType'
+    | 'isPublishable'
+    | 'lastModifiedAt'
+    | 'licenseIdentifier'
     | 'maturityLevel'
-    | 'maturityRecordId'
-    | 'publishedAt'
-    | 'snapshotId'
-    | 'templateBody'
-    | 'templateId'
-    | 'templateName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'templateTitle'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly clauses: Clause.ObjectSet;
     readonly envelope: $SingleLinkAccessor<EsignEnvelope>;
     readonly maturityRecord: $SingleLinkAccessor<MaturityRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly snapshot: $SingleLinkAccessor<PublicationSnapshot>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,9 +76,9 @@ export namespace LegalTemplate {
     /**
      *   property status: active
      *
-     *   display name: 'EnvelopeId'
+     *   display name: 'EntityId'
      */
-    readonly envelopeId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,9 +94,21 @@ export namespace LegalTemplate {
     /**
      *   property status: active
      *
-     *   display name: 'LicenseType'
+     *   display name: 'IsPublishable'
      */
-    readonly licenseType: $PropType['string'] | undefined;
+    readonly isPublishable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastModifiedAt'
+     */
+    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LicenseIdentifier'
+     */
+    readonly licenseIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,39 +118,21 @@ export namespace LegalTemplate {
     /**
      *   property status: active
      *
-     *   display name: 'MaturityRecordId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maturityRecordId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'TemplateTitle'
      */
-    readonly snapshotId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TemplateBody'
-     */
-    readonly templateBody: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TemplateId'
-     */
-    readonly templateId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'TemplateName'
-     */
-    readonly templateName: $PropType['string'] | undefined;
+    readonly templateTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -162,16 +166,16 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'LegalTemplate';
-  primaryKeyApiName: 'templateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: LegalTemplate.ObjectSet;
     props: LegalTemplate.Props;
     linksType: LegalTemplate.Links;
     strictProps: LegalTemplate.StrictProps;
-    requiredProps: 'templateId';
+    requiredProps: 'entityId';
     apiName: 'LegalTemplate';
-    description: 'A content-addressed legal document template (contract, agreement, or covenant) published to the commons for reuse and adaptation.';
+    description: 'A content-addressed legal document template (contract, agreement, or covenant) composed of reusable clauses, each bound to the actual public statute it rests on.';
     displayName: 'Legal Template';
     icon: {
       type: 'blueprint';
@@ -180,21 +184,29 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       clauses: $ObjectMetadata.Link<Clause, true>;
       envelope: $ObjectMetadata.Link<EsignEnvelope, false>;
       maturityRecord: $ObjectMetadata.Link<MaturityRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       snapshot: $ObjectMetadata.Link<PublicationSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'templateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,9 +228,9 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EnvelopeId'
+       *   display name: 'EntityId'
        */
-      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +246,21 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LicenseType'
+       *   display name: 'IsPublishable'
        */
-      licenseType: $PropertyDef<'string', 'nullable', 'single'>;
+      isPublishable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastModifiedAt'
+       */
+      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LicenseIdentifier'
+       */
+      licenseIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,39 +270,21 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaturityRecordId'
+       *   display name: 'OntologyVerificationState'
        */
-      maturityRecordId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'TemplateTitle'
        */
-      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TemplateBody'
-       */
-      templateBody: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TemplateId'
-       */
-      templateId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TemplateName'
-       */
-      templateName: $PropertyDef<'string', 'nullable', 'single'>;
+      templateTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -294,7 +300,7 @@ export interface LegalTemplate extends $ObjectTypeDefinition {
     };
     rid: 'ri.LegalTemplate';
     status: 'ACTIVE';
-    titleProperty: 'templateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -304,7 +310,7 @@ export const LegalTemplate = {
   type: 'object',
   apiName: 'LegalTemplate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'templateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.LegalTemplate',

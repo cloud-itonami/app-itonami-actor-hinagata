@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishTemplateToCommons {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     contentAddressCid: {
       displayName: 'ContentAddressCid';
       multiplicity: false;
@@ -29,10 +35,10 @@ export namespace publishTemplateToCommons {
       nullable: false;
       type: 'boolean';
     };
-    envelopeId: {
-      displayName: 'EnvelopeId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -47,10 +53,22 @@ export namespace publishTemplateToCommons {
       nullable: false;
       type: 'string';
     };
-    licenseType: {
-      displayName: 'LicenseType';
+    isPublishable: {
+      displayName: 'IsPublishable';
       multiplicity: false;
       nullable: true;
+      type: 'boolean';
+    };
+    lastModifiedAt: {
+      displayName: 'LastModifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    licenseIdentifier: {
+      displayName: 'LicenseIdentifier';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     maturityLevel: {
@@ -59,38 +77,20 @@ export namespace publishTemplateToCommons {
       nullable: true;
       type: 'string';
     };
-    maturityRecordId: {
-      displayName: 'MaturityRecordId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    snapshotId: {
-      displayName: 'SnapshotId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    templateBody: {
-      displayName: 'TemplateBody';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    templateId: {
-      displayName: 'TemplateId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    templateName: {
-      displayName: 'TemplateName';
+    templateTitle: {
+      displayName: 'TemplateTitle';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -110,36 +110,36 @@ export namespace publishTemplateToCommons {
   };
 
   /**
-   * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons.
+   * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly contentAddressCid: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly envelopeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly licenseType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isPublishable?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly lastModifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly licenseIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly maturityLevel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly maturityRecordId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly snapshotId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly templateBody: ActionParam.PrimitiveType<'string'>;
-
-    readonly templateId: ActionParam.PrimitiveType<'string'>;
-
-    readonly templateName: ActionParam.PrimitiveType<'string'>;
+    readonly templateTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -149,7 +149,7 @@ export namespace publishTemplateToCommons {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons.
+     * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishTemplateToCommons.Params,
@@ -164,33 +164,33 @@ export namespace publishTemplateToCommons {
 }
 
 /**
- * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons.
+ * Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} contentAddressCid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [envelopeId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [licenseType]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublishable]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastModifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} licenseIdentifier
  * @param {ActionParam.PrimitiveType<"string">} [maturityLevel]
- * @param {ActionParam.PrimitiveType<"string">} [maturityRecordId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
- * @param {ActionParam.PrimitiveType<"string">} [snapshotId]
- * @param {ActionParam.PrimitiveType<"string">} templateBody
- * @param {ActionParam.PrimitiveType<"string">} templateId
- * @param {ActionParam.PrimitiveType<"string">} templateName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} templateTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishTemplateToCommons extends ActionDefinition<publishTemplateToCommons.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishTemplateToCommons';
-    description: 'Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons.';
+    description: 'Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons.';
     displayName: 'Publish Template to Commons';
     modifiedEntities: {
       LegalTemplate: {
