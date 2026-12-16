@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-actor-hinagata")
   (:iri-base "https://itonami.cloud/ns/hinagata-legal-template-commons#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :hinagata-legal-template-commons/LegalTemplate
     (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/templateId)
-    (:required [:hinagata-legal-template-commons/templateId :hinagata-legal-template-commons/templateName :hinagata-legal-template-commons/templateBody :hinagata-legal-template-commons/contentAddressCid :hinagata-legal-template-commons/licenseType :hinagata-legal-template-commons/maturityLevel :hinagata-legal-template-commons/publishedAt :hinagata-legal-template-commons/envelopeId :hinagata-legal-template-commons/snapshotId :hinagata-legal-template-commons/maturityRecordId])
-    (:invariant "A LegalTemplate must have a non-null contentAddressCid and licenseType before isPublished can be true.")
-    (:meaning "Ensures every published template carries a verifiable content-address and license declaration."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/templateTitle :hinagata-legal-template-commons/contentAddressCid :hinagata-legal-template-commons/licenseIdentifier :hinagata-legal-template-commons/maturityLevel :hinagata-legal-template-commons/isPublishable :hinagata-legal-template-commons/lastModifiedAt])
+    (:invariant "A LegalTemplate must have isPublishable=true and a maturityLevel of at least R1 before it can be published to the commons.")
+    (:meaning "Governs the lifecycle of legal templates from creation through validation, maturity assessment, and publication to the commons."))
 
   (class :hinagata-legal-template-commons/Clause
     (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/clauseId)
-    (:required [:hinagata-legal-template-commons/clauseId :hinagata-legal-template-commons/clauseText :hinagata-legal-template-commons/clauseCategory :hinagata-legal-template-commons/statuteCitationKey :hinagata-legal-template-commons/coverageScore :hinagata-legal-template-commons/isReusable :hinagata-legal-template-commons/templateId])
-    (:invariant "A Clause with isReusable=true must have a non-null statuteCitationKey referencing a StatuteCitation with isVerified=true.")
-    (:meaning "Guarantees that every reusable clause is bound to at least one verified statute citation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/clauseText :hinagata-legal-template-commons/clauseCategory :hinagata-legal-template-commons/statuteCitationDigest :hinagata-legal-template-commons/isReusable])
+    (:invariant "A Clause must have a non-empty statuteCitationDigest and at least one linked StatuteCitation before it can be marked isReusable=true.")
+    (:meaning "Ensures every reusable clause is bound to an actual public statute citation, enabling statute-reach verification and legal traceability."))
 
   (class :hinagata-legal-template-commons/StatuteCitation
     (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/citationId)
-    (:required [:hinagata-legal-template-commons/citationId :hinagata-legal-template-commons/statuteName :hinagata-legal-template-commons/jurisdictionCode :hinagata-legal-template-commons/statuteUrl :hinagata-legal-template-commons/effectiveDate :hinagata-legal-template-commons/isVerified :hinagata-legal-template-commons/clauseId])
-    (:invariant "An EsignEnvelope can only transition isCompleted from false to true when all constituent signatures have status 'completed'.")
-    (:meaning "Enforces the correct state transitions of an electronic signature envelope."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/statuteIdentifier :hinagata-legal-template-commons/jurisdictionCode :hinagata-legal-template-commons/statuteTextDigest :hinagata-legal-template-commons/isReachVerified :hinagata-legal-template-commons/lastVerifiedAt])
+    (:invariant "An EsignEnvelope with executionMode=VALIDATE_AND_EXECUTE must have egressPermitted=true; if egressPermitted=false, executionMode must be VAL")
+    (:meaning "Governs the electronic signature lifecycle, ensuring execution mode and egress posture comply with Green-Cross ADR-2608130100."))
 
   (class :hinagata-legal-template-commons/EsignEnvelope
     (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/envelopeId)
-    (:required [:hinagata-legal-template-commons/envelopeId :hinagata-legal-template-commons/templateRef :hinagata-legal-template-commons/signerIdentity :hinagata-legal-template-commons/signatureStatus :hinagata-legal-template-commons/isCompleted])
-    (:invariant "A PublicationSnapshot with isImmutable=true must not have its snapshotCid or templateCount modified after creation.")
-    (:meaning "Protects the integrity of published commons snapshots."))
-
-  (class :hinagata-legal-template-commons/PublicationSnapshot
-    (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/snapshotId)
-    (:required [:hinagata-legal-template-commons/snapshotId :hinagata-legal-template-commons/snapshotCid :hinagata-legal-template-commons/templateCount :hinagata-legal-template-commons/snapshotTimestamp :hinagata-legal-template-commons/isImmutable])
-    (:invariant "A MaturityRecord can only set currentLevel to targetLevel when isPromotable=true and assessedAt is within the current governance cycle.")
-    (:meaning "Controls the governance gate for maturity level promotion."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/envelopeId :hinagata-legal-template-commons/templateCid :hinagata-legal-template-commons/isCompleted :hinagata-legal-template-commons/initiatedAt :hinagata-legal-template-commons/completedAt])
+    (:invariant "A MaturityRecord cannot set isAdmitted=true unless coverageScore >= 0.8 and the linked LegalTemplate has passed validation.")
+    (:meaning "Controls admission of templates and clauses to maturity levels R0–R3 based on statute coverage and validation status."))
 
   (class :hinagata-legal-template-commons/MaturityRecord
     (:extends [:kotoba/Resource])
-    (:implements [:hinagata-legal-template-commons/DomainGovernedArtifact])
-    (:primary-key :hinagata-legal-template-commons/maturityRecordId)
-    (:required [:hinagata-legal-template-commons/maturityRecordId :hinagata-legal-template-commons/adrIdentifier :hinagata-legal-template-commons/currentLevel :hinagata-legal-template-commons/targetLevel :hinagata-legal-template-commons/assessedAt :hinagata-legal-template-commons/isPromotable])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/currentLevel :hinagata-legal-template-commons/targetLevel :hinagata-legal-template-commons/coverageScore :hinagata-legal-template-commons/isAdmitted :hinagata-legal-template-commons/assessedAt])
+    (:invariant "A PublicationSnapshot must have a non-empty snapshotCid and templateCount > 0 before isPublished can be set to true.")
+    (:meaning "Ensures publication snapshots are content-addressed and reproducible, capturing the full commons state at a point in time."))
+
+  (class :hinagata-legal-template-commons/PublicationSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hinagata-legal-template-commons/entityId)
+    (:required [:hinagata-legal-template-commons/entityId :hinagata-legal-template-commons/snapshotCid :hinagata-legal-template-commons/templateCount :hinagata-legal-template-commons/clauseCount :hinagata-legal-template-commons/statuteCitationCount :hinagata-legal-template-commons/isPublished :hinagata-legal-template-commons/snapshottedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A governance record tracking the maturity level and ADR status of a template or the commons as a whole."))
+    (:meaning "A content-addressed snapshot of the commons state at a given point in time, enabling reproducible publication and rollback."))
 
   (relation :hinagata-legal-template-commons/templateContainsClause
     (:from :hinagata-legal-template-commons/LegalTemplate)
     (:to :hinagata-legal-template-commons/Clause)
-    (:foreign-key :hinagata-legal-template-commons/templateId))
+    (:foreign-key :hinagata-legal-template-commons/entityId))
 
-  (relation :hinagata-legal-template-commons/clauseBindsStatute
+  (relation :hinagata-legal-template-commons/clauseBoundToStatute
     (:from :hinagata-legal-template-commons/Clause)
     (:to :hinagata-legal-template-commons/StatuteCitation)
-    (:foreign-key :hinagata-legal-template-commons/clauseId))
+    (:foreign-key :hinagata-legal-template-commons/entityId))
 
   (relation :hinagata-legal-template-commons/esignEnvelopeWrapsTemplate
     (:from :hinagata-legal-template-commons/EsignEnvelope)
     (:to :hinagata-legal-template-commons/LegalTemplate)
-    (:foreign-key :hinagata-legal-template-commons/envelopeId))
+    (:foreign-key :hinagata-legal-template-commons/entityId))
 
-  (relation :hinagata-legal-template-commons/snapshotIncludesTemplate
-    (:from :hinagata-legal-template-commons/PublicationSnapshot)
-    (:to :hinagata-legal-template-commons/LegalTemplate)
-    (:foreign-key :hinagata-legal-template-commons/snapshotId))
-
-  (relation :hinagata-legal-template-commons/maturityRecordGovernsTemplate
+  (relation :hinagata-legal-template-commons/maturityRecordAssessesTemplate
     (:from :hinagata-legal-template-commons/MaturityRecord)
     (:to :hinagata-legal-template-commons/LegalTemplate)
-    (:foreign-key :hinagata-legal-template-commons/maturityRecordId))
+    (:foreign-key :hinagata-legal-template-commons/entityId))
 
-  (action :hinagata-legal-template-commons/publish-template-to-commons
-    (:target :hinagata-legal-template-commons/LegalTemplate)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as published to the commons."))
+  (relation :hinagata-legal-template-commons/publicationSnapshotCapturesTemplate
+    (:from :hinagata-legal-template-commons/PublicationSnapshot)
+    (:to :hinagata-legal-template-commons/LegalTemplate)
+    (:foreign-key :hinagata-legal-template-commons/entityId))
+
+  (cross-relation :hinagata-legal-template-commons/hinagataLegalTemplateCommonsToRepositoryAnchor
+    (:from :hinagata-legal-template-commons/LegalTemplate)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :hinagata-legal-template-commons/repositoryAnchorId))
+
+  (cross-relation :hinagata-legal-template-commons/hinagataLegalTemplateCommonsToCanonicalParent
+    (:from :hinagata-legal-template-commons/LegalTemplate)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :hinagata-legal-template-commons/canonicalTargetId))
 
   (action :hinagata-legal-template-commons/bind-clause-to-statute
     (:target :hinagata-legal-template-commons/Clause)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Establishes the legal provenance link between a reusable clause and the actual public statute it rests on."))
-
-  (action :hinagata-legal-template-commons/initiate-esign-envelope
-    (:target :hinagata-legal-template-commons/EsignEnvelope)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new electronic signature envelope wrapping a template for execution by identified signers."))
-
-  (action :hinagata-legal-template-commons/snapshot-commons-state
-    (:target :hinagata-legal-template-commons/PublicationSnapshot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Takes a content-addressed snapshot of the current template commons for reproducible fetch and verification."))
-
-  (action :hinagata-legal-template-commons/assess-maturity-level
-    (:target :hinagata-legal-template-commons/MaturityRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Evaluates and records the current maturity level of a template or commons artifact against ADR criteria."))
+    (:meaning "Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on."))
 
   (action :hinagata-legal-template-commons/verify-statute-citation
     (:target :hinagata-legal-template-commons/StatuteCitation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verifies a statute citation against the authoritative public source and marks it as verified."))
+    (:meaning "Runs statute-reach verification against the current public statute text, updating isReachVerified and lastVerifiedAt to confirm the citation remains current."))
+
+  (action :hinagata-legal-template-commons/initiate-esign-envelope
+    (:target :hinagata-legal-template-commons/EsignEnvelope)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new electronic signature envelope for a legal template, setting executionMode and egressPermitted according to the governed execution policy and Green-Cross ADR-260813010"))
+
+  (action :hinagata-legal-template-commons/publish-template-to-commons
+    (:target :hinagata-legal-template-commons/LegalTemplate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Content-addresses the template body to a kotoba IPFS CIDv1 and marks the template as publishable, making it available in the fair, openly-licensed legal template commons."))
+
+  (action :hinagata-legal-template-commons/snapshot-commons-state
+    (:target :hinagata-legal-template-commons/PublicationSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Takes a content-addressed snapshot of the full commons state including all templates, clauses, and statute citations, producing a reproducible publication artifact."))
+
+  (action :hinagata-legal-template-commons/assess-maturity-level
+    (:target :hinagata-legal-template-commons/MaturityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates a legal template against maturity criteria (R0–R3), computing the coverageScore and updating currentLevel, targetLevel, and isAdmitted accordingly."))
 
 )

@@ -17,17 +17,19 @@ import type {
 
 export namespace StatuteCitation {
   export type PropertyKeys =
-    | 'citationId'
-    | 'clauseId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'isReachVerified'
     | 'jurisdictionCode'
-    | 'statuteName'
-    | 'statuteUrl'
+    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statuteIdentifier'
+    | 'statuteTextDigest'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -39,15 +41,9 @@ export namespace StatuteCitation {
     /**
      *   property status: active
      *
-     *   display name: 'CitationId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly citationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClauseId'
-     */
-    readonly clauseId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +53,15 @@ export namespace StatuteCitation {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,9 +77,9 @@ export namespace StatuteCitation {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsReachVerified'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isReachVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +89,33 @@ export namespace StatuteCitation {
     /**
      *   property status: active
      *
-     *   display name: 'StatuteName'
+     *   display name: 'LastVerifiedAt'
      */
-    readonly statuteName: $PropType['string'] | undefined;
+    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatuteUrl'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly statuteUrl: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatuteIdentifier'
+     */
+    readonly statuteIdentifier: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatuteTextDigest'
+     */
+    readonly statuteTextDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'StatuteCitation';
-  primaryKeyApiName: 'citationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: StatuteCitation.ObjectSet;
     props: StatuteCitation.Props;
     linksType: StatuteCitation.Links;
     strictProps: StatuteCitation.StrictProps;
-    requiredProps: 'citationId';
+    requiredProps: 'entityId';
     apiName: 'StatuteCitation';
-    description: 'A reference to an actual public statute that a clause is bound to, enabling legal provenance tracking.';
+    description: 'A reference to an actual public statute that a clause is bound to, enabling statute-reach verification.';
     displayName: 'Statute Citation';
     icon: {
       type: 'blueprint';
@@ -153,30 +167,24 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       boundClause: $ObjectMetadata.Link<Clause, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'citationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CitationId'
+       *   display name: 'CanonicalTargetId'
        */
-      citationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClauseId'
-       */
-      clauseId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +194,15 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +218,9 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsReachVerified'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReachVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +230,33 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StatuteName'
+       *   display name: 'LastVerifiedAt'
        */
-      statuteName: $PropertyDef<'string', 'nullable', 'single'>;
+      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatuteUrl'
+       *   display name: 'OntologyVerificationState'
        */
-      statuteUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatuteIdentifier'
+       */
+      statuteIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatuteTextDigest'
+       */
+      statuteTextDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface StatuteCitation extends $ObjectTypeDefinition {
     };
     rid: 'ri.StatuteCitation';
     status: 'ACTIVE';
-    titleProperty: 'citationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const StatuteCitation = {
   type: 'object',
   apiName: 'StatuteCitation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'citationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.StatuteCitation',

@@ -17,15 +17,19 @@ import type {
 
 export namespace EsignEnvelope {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'envelopeId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'initiatedAt'
     | 'isCompleted'
-    | 'signatureStatus'
-    | 'signerIdentity'
-    | 'templateRef'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'templateCid'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -34,6 +38,18 @@ export namespace EsignEnvelope {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +65,15 @@ export namespace EsignEnvelope {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'EnvelopeId'
      */
-    readonly envelopeId: $PropType['string'];
+    readonly envelopeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +89,33 @@ export namespace EsignEnvelope {
     /**
      *   property status: active
      *
+     *   display name: 'InitiatedAt'
+     */
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsCompleted'
      */
     readonly isCompleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly signatureStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignerIdentity'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly signerIdentity: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TemplateRef'
+     *   display name: 'TemplateCid'
      */
-    readonly templateRef: $PropType['string'] | undefined;
+    readonly templateCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +149,17 @@ export interface EsignEnvelope extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'EsignEnvelope';
-  primaryKeyApiName: 'envelopeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: EsignEnvelope.ObjectSet;
     props: EsignEnvelope.Props;
     linksType: EsignEnvelope.Links;
     strictProps: EsignEnvelope.StrictProps;
-    requiredProps: 'envelopeId';
+    requiredProps: 'entityId';
     apiName: 'EsignEnvelope';
-    description: 'An electronic signature envelope that wraps a template for execution, tracking the signing lifecycle.';
-    displayName: 'E-Signature Envelope';
+    description: 'An electronic signature envelope that wraps a legal template for execution, tracking signature lifecycle from initiation to completion.';
+    displayName: 'E-Sign Envelope';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +167,30 @@ export interface EsignEnvelope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       wrappedTemplates: $ObjectMetadata.Link<LegalTemplate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'envelopeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +206,15 @@ export interface EsignEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EnvelopeId'
        */
-      envelopeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      envelopeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +230,33 @@ export interface EsignEnvelope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'InitiatedAt'
+       */
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsCompleted'
        */
       isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      signatureStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignerIdentity'
+       *   display name: 'RepositoryAnchorId'
        */
-      signerIdentity: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TemplateRef'
+       *   display name: 'TemplateCid'
        */
-      templateRef: $PropertyDef<'string', 'nullable', 'single'>;
+      templateCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface EsignEnvelope extends $ObjectTypeDefinition {
     };
     rid: 'ri.EsignEnvelope';
     status: 'ACTIVE';
-    titleProperty: 'envelopeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const EsignEnvelope = {
   type: 'object',
   apiName: 'EsignEnvelope',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'envelopeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.EsignEnvelope',

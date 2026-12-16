@@ -17,36 +17,45 @@ import type {
 
 export namespace MaturityRecord {
   export type PropertyKeys =
-    | 'adrIdentifier'
     | 'assessedAt'
+    | 'canonicalTargetId'
+    | 'coverageScore'
     | 'createdAt'
     | 'currentLevel'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPromotable'
-    | 'maturityRecordId'
+    | 'isAdmitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'targetLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedTemplates: LegalTemplate.ObjectSet;
+    readonly assessedTemplates: LegalTemplate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdrIdentifier'
-     */
-    readonly adrIdentifier: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'AssessedAt'
      */
     readonly assessedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageScore'
+     */
+    readonly coverageScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +77,12 @@ export namespace MaturityRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,15 +95,21 @@ export namespace MaturityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsPromotable'
+     *   display name: 'IsAdmitted'
      */
-    readonly isPromotable: $PropType['boolean'] | undefined;
+    readonly isAdmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaturityRecordId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maturityRecordId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface MaturityRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MaturityRecord';
-  primaryKeyApiName: 'maturityRecordId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MaturityRecord.ObjectSet;
     props: MaturityRecord.Props;
     linksType: MaturityRecord.Links;
     strictProps: MaturityRecord.StrictProps;
-    requiredProps: 'maturityRecordId';
+    requiredProps: 'entityId';
     apiName: 'MaturityRecord';
-    description: 'A governance record tracking the maturity level and ADR status of a template or the commons as a whole.';
+    description: 'A maturity assessment record tracking the governance level (R0–R3) of a legal template or clause within the commons.';
     displayName: 'Maturity Record';
     icon: {
       type: 'blueprint';
@@ -146,30 +167,36 @@ export interface MaturityRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedTemplates: $ObjectMetadata.Link<LegalTemplate, true>;
+      assessedTemplates: $ObjectMetadata.Link<LegalTemplate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'maturityRecordId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AdrIdentifier'
-       */
-      adrIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'AssessedAt'
        */
       assessedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageScore'
+       */
+      coverageScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +218,12 @@ export interface MaturityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,15 +236,21 @@ export interface MaturityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPromotable'
+       *   display name: 'IsAdmitted'
        */
-      isPromotable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAdmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaturityRecordId'
+       *   display name: 'OntologyVerificationState'
        */
-      maturityRecordId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface MaturityRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.MaturityRecord';
     status: 'ACTIVE';
-    titleProperty: 'maturityRecordId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const MaturityRecord = {
   type: 'object',
   apiName: 'MaturityRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'maturityRecordId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MaturityRecord',

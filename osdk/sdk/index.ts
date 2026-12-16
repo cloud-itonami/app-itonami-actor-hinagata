@@ -14,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   Clause,
   EsignEnvelope,
+  RepositoryAnchor,
   LegalTemplate,
   MaturityRecord,
+  SekaiShushuDomain,
   PublicationSnapshot,
   StatuteCitation,
 } from './ontology/objects.js';

@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace bindClauseToStatute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    clauseCategory: {
-      displayName: 'ClauseCategory';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    clauseId: {
-      displayName: 'ClauseId';
+    clauseCategory: {
+      displayName: 'ClauseCategory';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,12 +28,6 @@ export namespace bindClauseToStatute {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    coverageScore: {
-      displayName: 'CoverageScore';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -46,6 +40,12 @@ export namespace bindClauseToStatute {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -65,16 +65,22 @@ export namespace bindClauseToStatute {
       nullable: true;
       type: 'boolean';
     };
-    statuteCitationKey: {
-      displayName: 'StatuteCitationKey';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    templateId: {
-      displayName: 'TemplateId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statuteCitationDigest: {
+      displayName: 'StatuteCitationDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -92,20 +98,20 @@ export namespace bindClauseToStatute {
   };
 
   /**
-   * Establishes the legal provenance link between a reusable clause and the actual public statute it rests on.
+   * Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly clauseCategory: ActionParam.PrimitiveType<'string'>;
 
-    readonly clauseId: ActionParam.PrimitiveType<'string'>;
-
     readonly clauseText: ActionParam.PrimitiveType<'string'>;
-
-    readonly coverageScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -113,9 +119,11 @@ export namespace bindClauseToStatute {
 
     readonly isReusable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly statuteCitationKey: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly templateId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statuteCitationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace bindClauseToStatute {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Establishes the legal provenance link between a reusable clause and the actual public statute it rests on.
+     * Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: bindClauseToStatute.Params,
@@ -140,30 +148,31 @@ export namespace bindClauseToStatute {
 }
 
 /**
- * Establishes the legal provenance link between a reusable clause and the actual public statute it rests on.
+ * Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} clauseCategory
- * @param {ActionParam.PrimitiveType<"string">} clauseId
  * @param {ActionParam.PrimitiveType<"string">} clauseText
- * @param {ActionParam.PrimitiveType<"double">} [coverageScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isReusable]
- * @param {ActionParam.PrimitiveType<"string">} statuteCitationKey
- * @param {ActionParam.PrimitiveType<"string">} [templateId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statuteCitationDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface bindClauseToStatute extends ActionDefinition<bindClauseToStatute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'bindClauseToStatute';
-    description: 'Establishes the legal provenance link between a reusable clause and the actual public statute it rests on.';
+    description: 'Binds a clause to a specific statute citation, computing and storing the statuteCitationDigest to ensure traceability between the clause and the actual public statute it rests on.';
     displayName: 'Bind Clause to Statute';
     modifiedEntities: {
       Clause: {

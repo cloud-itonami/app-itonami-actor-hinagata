@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-actor-hinagata
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.hinagatalegaltemplatecommons.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-actor-hinagata")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 9962)
+    (:md/sha256 "3437a0fda20f29b0739d9323838a68cfcf0dc514d5f6e6cc6511f94d6d444b4b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 1347)
+    (:md/sha256 "6e3024441bde17e4345e89d3eeb60487bc74401eda83f4f3d96565e6466e443b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 2817)
+    (:md/sha256 "ce883d9485d8aab9c49ca8e09cdd20fe88b84909cb32a6c08f8915c023e51d79"))
+
+)
